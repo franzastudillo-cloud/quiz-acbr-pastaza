@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Lock } from 'lucide-react';
 import { Header } from './components/Header';
 import { StartScreen } from './components/StartScreen';
 import { QuizScreen } from './components/QuizScreen';
@@ -93,11 +94,18 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#060d1a] text-slate-100 flex flex-col justify-between p-3 sm:p-5 md:p-8 font-sans">
-      {/* Background radial atmosphere */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-sky-600/10 blur-[120px] rounded-full" />
-        <div className="absolute -bottom-40 right-10 w-[500px] h-[400px] bg-indigo-600/10 blur-[140px] rounded-full" />
+    <div className="min-h-screen text-slate-100 flex flex-col justify-between p-3 sm:p-5 md:p-8 font-sans relative overflow-x-hidden">
+      {/* Luxury Real Estate Architectural Background */}
+      <div 
+        className="fixed inset-0 z-0 bg-cover bg-center bg-no-repeat pointer-events-none transition-opacity duration-1000"
+        style={{
+          backgroundImage: "url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1920&q=80')",
+        }}
+      >
+        {/* Elegant Dark Real Estate Atmosphere Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-b from-[#050b14]/94 via-[#071324]/88 to-[#030710]/96 backdrop-blur-[1px]" />
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-sky-500/15 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute -bottom-40 right-10 w-[500px] h-[400px] bg-amber-500/10 blur-[140px] rounded-full pointer-events-none" />
       </div>
 
       <div className="relative z-10 w-full max-w-4xl mx-auto flex-1 flex flex-col justify-center">
@@ -118,8 +126,8 @@ export default function App() {
             onUpdateConfig={setConfig}
           />
         ) : (
-          /* Main User Container */
-          <main className="w-full bg-[#0b192c] rounded-2xl md:rounded-3xl shadow-2xl border border-slate-800 p-5 sm:p-7 md:p-10 relative overflow-hidden backdrop-blur-sm">
+          /* Main User Container with Luxury Glassmorphism */
+          <main className="w-full bg-[#0b192c]/90 rounded-2xl md:rounded-3xl shadow-[0_25px_60px_-15px_rgba(0,0,0,0.8)] border border-sky-500/25 p-5 sm:p-7 md:p-10 relative overflow-hidden backdrop-blur-xl">
             {currentStep === 'start' && (
               <StartScreen
                 onStart={handleStartQuiz}
@@ -158,11 +166,11 @@ export default function App() {
         )}
       </div>
 
-      {/* Footer */}
-      <footer className="relative z-10 text-center py-6 text-xs text-slate-500 mt-6 border-t border-slate-900/80">
+      {/* Footer with Discrete Admin Padlock Icon */}
+      <footer className="relative z-10 text-center py-6 text-xs text-slate-400 mt-6 border-t border-slate-800/60">
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-3 px-2">
           <p>© 2026 ACBR Pastaza • Asociación de Corredores de Bienes Raíces de Pastaza. Tu Sede INMOBILIARIA.</p>
-          <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
+          <div className="flex items-center gap-3 text-[11px] text-slate-400">
             <a
               href="https://acbirpastaza.com"
               target="_blank"
@@ -173,13 +181,16 @@ export default function App() {
               <span className="font-mono">acbirpastaza.com</span>
             </a>
             <span>•</span>
-            <span>Puyo • Pastaza • Ecuador</span>
-            <span>•</span>
+            <span>Puyo • Pastaza</span>
+
+            {/* Discrete Lock Icon for CRM access */}
             <button
               onClick={isAdminView ? () => setIsAdminView(false) : handleRequestCRM}
-              className="hover:text-sky-400 transition underline underline-offset-2 flex items-center gap-1"
+              className="p-1 rounded text-slate-600 hover:text-amber-400 transition-colors opacity-50 hover:opacity-100 cursor-pointer"
+              title="Acceso administrativo"
+              aria-label="Admin"
             >
-              <span>{isAdminView ? 'Modo Participante' : 'Acceso Administrativo'}</span>
+              <Lock className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
