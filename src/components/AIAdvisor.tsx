@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sparkles, Send, Bot, User, Brain, AlertCircle, RefreshCw } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, FileText, ShieldAlert, Award, MessageCircle, HelpCircle } from 'lucide-react';
 
 interface AIAdvisorProps {
   userScore?: number;
@@ -8,200 +8,143 @@ interface AIAdvisorProps {
   userCity?: string;
 }
 
-interface Message {
-  role: 'user' | 'assistant';
-  content: string;
-  isThinking?: boolean;
+interface FAQItem {
+  id: number;
+  question: string;
+  category: string;
+  answer: string;
 }
 
+const FAQ_LIST: FAQItem[] = [
+  {
+    id: 1,
+    category: 'Formación y Licencia',
+    question: '¿Cuáles son los requisitos para obtener la Licencia CBR en Ecuador?',
+    answer: 'Para obtener la Licencia Profesional de Corredor de Bienes Raíces (CBR) debes aprobar el programa de formación profesional avalado por una asociación gremial reconocida (como ACBR Pastaza), contar con título de bachiller o superior, carecer de inhabilidades legales y registrar formalmente tu credencial gremial conforme lo estipula la Ley de Corredores de Bienes Raíces.',
+  },
+  {
+    id: 2,
+    category: 'Normativa UAFE',
+    question: '¿Qué sanciones impone la UAFE al corredor que no reporte transacciones?',
+    answer: 'Según la Ley Orgánica de Prevención de Lavado de Activos, las inmobiliarias y corredores son Sujetos Obligados. La falta de debida diligencia o la omisión en el reporte de operaciones individuales de $10,000 USD o más, así como de Operaciones Sospechosas (ROS), acarrea clausuras, fuertes multas pecuniarias e incluso investigaciones penales.',
+  },
+  {
+    id: 3,
+    category: 'Honorarios y Contratos',
+    question: '¿Cómo asegurar el cobro de la comisión de corretaje ante la ley?',
+    answer: 'Es indispensable suscribir siempre un Contrato de Corretaje o Autorización de Intermediación por escrito antes de promocionar el inmueble. La Ley de Corredores (Art. 3) otorga derecho de acción y cobro judicial únicamente a los profesionales con Licencia Profesional vigente.',
+  },
+  {
+    id: 4,
+    category: 'Trámites Notariales',
+    question: '¿Qué diferencia legal hay entre una Promesa de Compraventa y la Escritura?',
+    answer: 'La Promesa de Compraventa es un acuerdo preliminar donde las partes se obligan recíprocamente a celebrar la venta definitiva fijando precio y plazo. La Escritura Pública Definitiva ante Notario es el instrumento que solemniza la transferencia de dominio, la cual se perfecciona legalmente tras su inscripción en el Registro de la Propiedad del cantón.',
+  },
+];
+
 export const AIAdvisor: React.FC<AIAdvisorProps> = ({
-  userScore,
-  userSegment,
   userName,
-  userCity,
 }) => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: 'assistant',
-      content: `¡Hola ${userName || 'Colega'}! Soy el **Asesor Normativo y Vocacional con IA de ACBR Pastaza**. 
-      
-Puedo orientarte sobre:
-• La **Ley de Corredores de Bienes Raíces (1984)** y validez de contratos.
-• Normas de cumplimiento y prevención de lavado de activos ante la **UAFE**.
-• Plan de estudios y ventajas de la **Licencia Profesional CBR 100% Online** con ACBR Pastaza.
-• Requisitos para compraventas, gravámenes, plusvalía y trámites notariales en Ecuador.
+  const [openId, setOpenId] = useState<number | null>(1);
 
-¿Qué consulta legal o profesional deseas profundizar hoy?`,
-    },
-  ]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
-
-  const sampleQuestions = [
-    '¿Cuáles son los requisitos para obtener la Licencia CBR en Ecuador?',
-    '¿Qué sanciones impone la UAFE al corredor que no reporte transacciones?',
-    '¿Cómo asegurar el cobro de la comisión de corretaje ante la ley?',
-    '¿Qué diferencia legal hay entre una Promesa de Compraventa y la Escritura?',
-  ];
-
-  const handleSend = async (questionText?: string) => {
-    const textToSend = questionText || input;
-    if (!textToSend.trim() || loading) return;
-
-    const userMsg: Message = { role: 'user', content: textToSend };
-    setMessages((prev) => [...prev, userMsg]);
-    setInput('');
-    setLoading(true);
-
-    try {
-      const res = await fetch('/api/ai/advisor', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          question: textToSend,
-          userScore,
-          userSegment,
-          userName,
-          userCity,
-        }),
-      });
-
-      const data = await res.json();
-      if (data.text) {
-        setMessages((prev) => [
-          ...prev,
-          { role: 'assistant', content: data.text },
-        ]);
-      } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            role: 'assistant',
-            content: data.fallback || 'Por el momento nuestros asesores están disponibles vía WhatsApp para atenderte de forma personalizada.',
-          },
-        ]);
-      }
-    } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          content: 'No fue posible conectar con el asistente en este momento. Por favor, comunícate directamente con ACBR Pastaza en WhatsApp.',
-        },
-      ]);
-    } finally {
-      setLoading(false);
-    }
+  const toggleFAQ = (id: number) => {
+    setOpenId((prev) => (prev === id ? null : id));
   };
 
   return (
-    <div className="bg-[#0b192c] border border-slate-700/80 rounded-2xl p-5 md:p-6 shadow-xl my-6">
+    <div className="bg-[#0b192c] border border-slate-700/80 rounded-2xl p-5 md:p-6 shadow-xl my-6 animate-fade-in">
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-4">
+      <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-lg">
-            <Brain className="w-5 h-5 animate-pulse" />
+            <BookOpen className="w-5 h-5" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-bold text-white text-base">Consultorio Legal & Vocacional Inmobiliario</h3>
-              <span className="bg-sky-500/20 text-sky-300 text-[10px] font-extrabold px-2 py-0.5 rounded border border-sky-400/30 flex items-center gap-1">
-                <Sparkles className="w-3 h-3 text-sky-400" />
-                IA Alta Precisión
+              <h3 className="font-bold text-white text-base">Consultas Legales y Vocacionales Frecuentes</h3>
+              <span className="bg-sky-500/20 text-sky-300 text-[10px] font-extrabold px-2 py-0.5 rounded border border-sky-400/30">
+                Normativa Ecuador
               </span>
             </div>
             <p className="text-xs text-slate-400">
-              Especializado en Ley de Corredores 1984, UAFE y Normativa Inmobiliaria de Ecuador
+              Respuestas oficiales de ACBR Pastaza basadas en la Ley de Corredores de 1984 y normas UAFE
             </p>
           </div>
         </div>
       </div>
 
-      {/* Messages */}
-      <div className="space-y-4 max-h-96 overflow-y-auto pr-2 mb-4">
-        {messages.map((m, i) => (
-          <div
-            key={i}
-            className={`flex items-start gap-3 ${
-              m.role === 'user' ? 'flex-row-reverse' : ''
-            }`}
-          >
-            <div
-              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
-                m.role === 'user'
-                  ? 'bg-sky-600 text-white'
-                  : 'bg-[#112a46] border border-sky-500/30 text-sky-400'
-              }`}
-            >
-              {m.role === 'user' ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-            </div>
-            <div
-              className={`p-3.5 rounded-2xl text-xs md:text-sm max-w-[85%] whitespace-pre-line leading-relaxed ${
-                m.role === 'user'
-                  ? 'bg-[#0284c7] text-white rounded-tr-none'
-                  : 'bg-[#060d1a] border border-slate-800 text-slate-200 rounded-tl-none shadow'
-              }`}
-            >
-              {m.content}
-            </div>
-          </div>
-        ))}
-
-        {loading && (
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-full bg-[#112a46] border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
-              <Bot className="w-4 h-4" />
-            </div>
-            <div className="bg-[#060d1a] border border-slate-800 p-3.5 rounded-2xl rounded-tl-none text-xs text-sky-300 flex items-center gap-2">
-              <RefreshCw className="w-4 h-4 animate-spin text-sky-400" />
-              <span>Analizando legislación ecuatoriana y razonando respuesta...</span>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Quick Prompts */}
-      <div className="mb-3">
-        <p className="text-[11px] text-slate-400 mb-1.5 font-semibold">Preguntas frecuentes:</p>
-        <div className="flex flex-wrap gap-1.5">
-          {sampleQuestions.map((sq, idx) => (
-            <button
-              key={idx}
-              onClick={() => handleSend(sq)}
-              disabled={loading}
-              className="text-[11px] bg-[#112a46]/70 hover:bg-[#0284c7]/30 text-slate-300 hover:text-white px-2.5 py-1 rounded-lg border border-slate-700/80 transition text-left"
-            >
-              {sq}
-            </button>
-          ))}
+      {userName && (
+        <div className="mb-4 text-xs text-slate-300 bg-sky-950/40 border border-sky-800/40 rounded-xl p-3 flex items-center gap-2">
+          <HelpCircle className="w-4 h-4 text-sky-400 shrink-0" />
+          <span>
+            Hola <b>{userName}</b>, aquí tienes las respuestas directas a las dudas más importantes del sector inmobiliario:
+          </span>
         </div>
+      )}
+
+      {/* Accordion Questions */}
+      <div className="space-y-3">
+        {FAQ_LIST.map((faq) => {
+          const isOpen = openId === faq.id;
+          return (
+            <div
+              key={faq.id}
+              className={`border rounded-xl transition-all overflow-hidden ${
+                isOpen
+                  ? 'bg-[#060d1a] border-sky-500/50 shadow-md'
+                  : 'bg-[#0f233d]/50 border-slate-800 hover:border-slate-700'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => toggleFAQ(faq.id)}
+                className="w-full p-3.5 md:p-4 text-left flex items-center justify-between gap-3 cursor-pointer"
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="w-6 h-6 rounded-lg bg-sky-500/20 text-sky-300 text-xs font-bold flex items-center justify-center shrink-0">
+                    {faq.id}
+                  </span>
+                  <div>
+                    <span className="text-[10px] font-extrabold text-sky-400 uppercase tracking-wider block mb-0.5">
+                      {faq.category}
+                    </span>
+                    <span className="text-xs md:text-sm font-bold text-white leading-snug">
+                      {faq.question}
+                    </span>
+                  </div>
+                </div>
+                <div className="text-slate-400 p-1">
+                  {isOpen ? <ChevronUp className="w-4 h-4 text-sky-400" /> : <ChevronDown className="w-4 h-4" />}
+                </div>
+              </button>
+
+              {isOpen && (
+                <div className="px-4 pb-4 pt-1 text-xs md:text-sm text-slate-300 border-t border-slate-800/60 leading-relaxed animate-fade-in">
+                  <p className="p-3 bg-[#0b192c] rounded-lg border border-slate-800/80 text-slate-200">
+                    {faq.answer}
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
-      {/* Input */}
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSend();
-        }}
-        className="flex gap-2"
-      >
-        <input
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          placeholder="Escribe tu consulta sobre leyes, UAFE o curso de ACBR Pastaza..."
-          className="flex-1 bg-[#060d1a] border border-slate-700 rounded-xl px-4 py-2.5 text-xs md:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition"
-          disabled={loading}
-        />
-        <button
-          type="submit"
-          disabled={loading || !input.trim()}
-          className="bg-[#0284c7] hover:bg-[#0369a1] disabled:opacity-50 text-white px-4 py-2.5 rounded-xl font-bold transition flex items-center gap-1.5 text-xs md:text-sm"
+      <div className="mt-5 pt-4 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
+        <span className="flex items-center gap-1.5">
+          <Award className="w-4 h-4 text-emerald-400" />
+          Aval oficial de ACBR Pastaza (Asociación de Corredores de Bienes Raíces)
+        </span>
+        <a
+          href="https://wa.me/593967349504?text=Hola%20ACBR%20Pastaza,%20tengo%20una%20consulta%20adicional%20sobre%20el%20curso%20y%20la%20Licencia%20Profesional."
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sky-400 hover:text-sky-300 font-bold flex items-center gap-1 transition"
         >
-          <Send className="w-4 h-4" />
-          <span className="hidden sm:inline">Consultar</span>
-        </button>
-      </form>
+          <MessageCircle className="w-3.5 h-3.5" />
+          ¿Tienes otra duda? Preguntar a un Asesor Humano
+        </a>
+      </div>
     </div>
   );
 };

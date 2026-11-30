@@ -107,6 +107,20 @@ export const LeadCaptureScreen: React.FC<LeadCaptureScreenProps> = ({
       const data = await res.json();
       const createdLead: Lead = data.lead;
 
+      // Disparar evento de conversión oficial de Meta Pixel (Facebook & Instagram Ads)
+      try {
+        if (typeof window !== 'undefined' && (window as any).fbq) {
+          (window as any).fbq('track', 'Lead', {
+            content_name: 'Reto Inmobiliario ACBR Pastaza',
+            content_category: selectedInterest,
+            value: score,
+            currency: 'USD',
+          });
+        }
+      } catch (e) {
+        console.warn('Pixel event error:', e);
+      }
+
       try {
         const localSaved = JSON.parse(localStorage.getItem('acbr_leads') || '[]');
         localSaved.unshift(createdLead);
