@@ -30,13 +30,13 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     id: 3,
     q: '3. ¿Para la validez del contrato de arrendamiento donde el canon de arrendamiento a cancelar es de $400, qué requisito se debe cumplir para que sea válido?',
     options: [
-      { text: 'A) Inscribir el Contrato en la Notaría', correct: true },
+      { text: 'A) Inscribir el Contrato en la Notaría', correct: false },
       { text: 'B) Inscribir el Contrato en el Registro de la Propiedad', correct: false },
-      { text: 'C) Registrar el inmueble que se arrienda en el Municipio', correct: false },
+      { text: 'C) Registrar el inmueble que se arrienda en el Municipio', correct: true },
     ],
     explanation:
-      'De acuerdo con la Ley de Inquilinato del Ecuador (Art. 29), todo contrato cuyo canon supere un Salario Básico Unificado debe celebrarse por escrito e inscribirse obligatoriamente ante una Notaría dentro de los 30 días siguientes.',
-    legalBasis: 'Ley de Inquilinato del Ecuador, Art. 29 (Inscripción notarial de contratos de arrendamiento).',
+      'Conforme a la Ley de Inquilinato del Ecuador (Art. 9), los arrendadores tienen la obligación de inscribir sus predios en el Registro de Arrendamientos de Predios Urbanos del Municipio competente. La inscripción debe contener: a) Nombre del arrendador y subarrendador y su dirección; b) Ubicación y superficie del predio y del local o locales destinados al arrendamiento; c) Determinación de los servicios existentes; d) Avalúo catastral comercial del inmueble; e) Inventario de muebles (si fuere amoblado); y f) Demás exigencias de las ordenanzas respectivas.',
+    legalBasis: 'Ley de Inquilinato del Ecuador, Art. 9 (Contenido y registro de arrendamientos en el Municipio).',
   },
   {
     id: 4,
